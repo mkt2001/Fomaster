@@ -27,7 +27,6 @@ jobs:
           echo "Using: $ZIP"
           mkdir -p _project
           unzip -q -o "$ZIP" -d _project
-          # settings.gradle.kts wala folder = project root
           SETTINGS=$(find _project -name "settings.gradle*" -not -path "*/build/*" | head -n 1)
           if [ -z "$SETTINGS" ]; then
             echo "Zip me Gradle project nahi mila"; exit 1
@@ -42,8 +41,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Android SDK licenses accept karo (SDK runner me pehle se hai)
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          echo "sdkmanager: $SDKM"
+          set +o pipefail
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          echo "licenses done"
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
